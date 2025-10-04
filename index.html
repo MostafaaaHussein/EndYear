@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متتبع العادات اليومية | Daily Habit Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
+        }
+        .custom-checkbox:checked {
+            background-color: #34D399;
+            border-color: #10B981;
+        }
+        .custom-checkbox:checked::before {
+            content: '✓';
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            line-height: 1.25rem;
+        }
+        html[dir="ltr"] .rtl-icon { margin-left: 0; margin-right: 0.75rem; }
+        html[dir="ltr"] table { text-align: left; }
+        html[dir="ltr"] .modal-content { text-align: left; }
+        html[dir="ltr"] .modal-close-btn { right: 1rem; left: auto; }
+        html[dir="ltr"] .checkbox-label-margin { margin-right: 1rem; margin-left: 0; }
+        html[dir="ltr"] .sunnah-details { justify-content: flex-start; }
+        html[dir="rtl"] .rtl-icon { margin-right: 0; margin-left: 0.75rem; }
+        html[dir="rtl"] table { text-align: right; }
+        html[dir="rtl"] .modal-content { text-align: right; }
+        html[dir="rtl"] .modal-close-btn { left: 1rem; right: auto; }
+        html[dir="rtl"] .checkbox-label-margin { margin-left: 1rem; margin-right: 0; }
+        html[dir="rtl"] .sunnah-details { justify-content: center; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div class="absolute top-4 right-4 z-20">
+        <button id="lang-switcher" class="bg-white px-4 py-2 rounded-lg shadow-md font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+            English
+        </button>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center mb-8 pt-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-700" data-translate="main_title">متتبع العادات اليومية</h1>
+            <p id="current-date" class="text-slate-500 mt-2 text-lg"></p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm col-span-1 md:col-span-2 lg:col-span-3">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-cyan-500"><path d="M5.3 2.2c.4-.2.8-.3 1.2-.3s.8.1 1.2.3l1.2.6c.4.2.8.3 1.2.3s.8-.1 1.2-.3l1.2-.6c.4-.2.8-.3 1.2-.3s.8.1 1.2.3l1.2.6c.4.2.8.3 1.2.3s.8-.1 1.2-.3l1.2-.6c.4-.2.8-.3 1.2-.3a1.9 1.9 0 0 1 1.2.3l-1.2 17.5c-.2 2.1-2 3.8-4.2 3.8H7.3c-2.2 0-4-1.7-4.2-3.8L1.9 2.5c.4-.2.8-.3 1.2-.3s.8.1 1.2.3l1 .5Z"/><path d="M8 22v-4.1c0-1.2 1-2.2 2.2-2.2h3.6c1.2 0 2.2 1 2.2 2.2V22"/></svg>
+                    <span data-translate="prayer_tracker">متتبع الصلوات</span>
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="text-slate-500">
+                            <tr>
+                                <th class="p-3 font-semibold" data-translate="prayer">الصلاة</th>
+                                <th class="p-3 font-semibold text-center" data-translate="fard">الفرض</th>
+                                <th class="p-3 font-semibold text-center" data-translate="sunnah_rawatib">السنن الرواتب</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-t border-slate-100">
+                                <td class="p-3 font-medium" data-translate="fajr">الفجر</td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="fajr-fard" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">فرض</span>
+                                    </label>
+                                </td>
+                                <td class="p-3">
+                                    <div class="flex items-center justify-center gap-3">
+                                        <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                            <input type="checkbox" id="fajr-sunnah" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                            <span class="text-xs text-slate-600 font-semibold">سنة</span>
+                                        </label>
+                                        <span class="text-sm text-slate-600" data-translate="fajr_sunnah_details">ركعتان (قبل)</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-t border-slate-100 bg-slate-50">
+                                <td class="p-3 font-medium" data-translate="dhuhr">الظهر</td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="dhuhr-fard" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">فرض</span>
+                                    </label>
+                                </td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer mb-1">
+                                        <input type="checkbox" id="dhuhr-sunnah" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">سنة</span>
+                                    </label>
+                                    <div class="text-xs text-slate-500" data-translate="dhuhr_sunnah_details">٦ ركعات (٤ قبل و ٢ بعد)</div>
+                                </td>
+                            </tr>
+                            <tr class="border-t border-slate-100">
+                                <td class="p-3 font-medium" data-translate="asr">العصر</td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="asr-fard" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">فرض</span>
+                                    </label>
+                                </td>
+                                <td class="p-3 text-center text-slate-400" data-translate="none">لا يوجد</td>
+                            </tr>
+                            <tr class="border-t border-slate-100 bg-slate-50">
+                                <td class="p-3 font-medium" data-translate="maghrib">المغرب</td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="maghrib-fard" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">فرض</span>
+                                    </label>
+                                </td>
+                                <td class="p-3">
+                                    <div class="flex items-center justify-center gap-3">
+                                        <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                            <input type="checkbox" id="maghrib-sunnah" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                            <span class="text-xs text-slate-600 font-semibold">سنة</span>
+                                        </label>
+                                        <span class="text-sm text-slate-600" data-translate="maghrib_sunnah_details">ركعتان (بعد)</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-t border-slate-100">
+                                <td class="p-3 font-medium" data-translate="isha">العشاء</td>
+                                <td class="p-3 text-center">
+                                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="isha-fard" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                        <span class="text-xs text-slate-600 font-semibold">فرض</span>
+                                    </label>
+                                </td>
+                                <td class="p-3">
+                                    <div class="flex items-center justify-center gap-3">
+                                        <label class="flex flex-col items-center gap-1 cursor-pointer">
+                                            <input type="checkbox" id="isha-sunnah" class="h-7 w-7 rounded-md border-2 border-slate-300 custom-checkbox appearance-none transition-all cursor-pointer">
+                                            <span class="text-xs text-slate-600 font-semibold">سنة</span>
+                                        </label>
+                                        <span class="text-sm text-slate-600" data-translate="isha_sunnah_details">ركعتان (بعد)</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-emerald-500"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span data-translate="spiritual_routine">الروتين الروحاني</span>
+                </h2>
+                <div class="space-y-4">
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="morning-adhkar" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="morning_adhkar">أذكار الصباح</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="evening-adhkar" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="evening_adhkar">أذكار المساء</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="quran-reading" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="quran_reading">قراءة صفحتين من القرآن</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                 <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-rose-500"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2.12l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l-.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1 0-2.12l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span data-translate="health_fitness">الصحة واللياقة</span>
+                </h2>
+                <div class="space-y-4">
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="face-plan" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="face_plan">تمرين منزلي: Face Plan</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="scapular-pushup" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="scapular_pushup">تمرين منزلي: Scapular Push-up</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="creatine" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="creatine">مكملات: تناول الكرياتين</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-amber-500"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                    <span data-translate="lifestyle">أسلوب الحياة</span>
+                </h2>
+                <div class="space-y-4">
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="mobile-limit" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="mobile_limit">تقليل استخدام الهاتف لساعة</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                        <input type="checkbox" id="book-reading" class="h-6 w-6 rounded-md border-slate-300 custom-checkbox appearance-none transition-all checkbox-label-margin">
+                        <span class="font-medium" data-translate="book_reading">قراءة كتاب</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm md:col-span-2">
+                 <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-blue-500"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.4s-3-2.6-3-5.4A1 1 0 0 0 12 3a1 1 0 0 0-1 1c0 2.8-1 4-3 5.4s-3 3.5-3 5.4a7 7 0 0 0 7 7z"/></svg>
+                    <span data-translate="water_intake">شرب الماء (3 لتر)</span>
+                </h2>
+                <div id="water-tracker" class="grid grid-cols-6 sm:grid-cols-12 gap-2"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm lg:col-span-3">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-purple-500"><path d="M7.5 7.5C7.5 6.1 8.6 5 10 5s2.5 1.1 2.5 2.5V10"/><path d="M14 14V8a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2"/><path d="M4 14.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M16.5 7.5c0-1.4 1.1-2.5 2.5-2.5S21.5 6.1 21.5 7.5V10"/></svg>
+                    <span data-translate="gym_routine">جدول الجيم (5 أيام في الأسبوع)</span>
+                </h2>
+                <div id="gym-schedule" class="grid grid-cols-7 gap-2 text-center"></div>
+            </div>
+
+             <div class="bg-white p-6 rounded-2xl shadow-sm md:col-span-2 lg:col-span-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+                 <h2 class="text-xl font-bold flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl-icon text-orange-500"><path d="M15 12c0 1.657-1.343 3-3 3s-3-1.343-3-3 1.343-3 3-3 3 1.343 3 3z"/><path d="M21.6 12A10 10 0 1 1 2.4 12c0-4.418 7.5-10 9.6-10s9.6 5.582 9.6 10z"/></svg>
+                    <span data-translate="diet_actions">النظام الغذائي والإجراءات</span>
+                </h2>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <button id="show-history-btn" class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg hover:scale-105 transition-all" data-translate="view_history">
+                        عرض السجل
+                    </button>
+                    <button id="show-diet-btn" class="bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg hover:scale-105 transition-all" data-translate="show_nutrition_plan">
+                        عرض الخطة الغذائية
+                    </button>
+                    <button id="reset-day-btn" class="bg-slate-200 text-slate-700 font-semibold py-3 px-6 rounded-lg hover:bg-slate-300 transition-colors" data-translate="reset_day">
+                        إعادة تعيين اليوم
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+            <button id="close-history-btn" class="absolute top-4 modal-close-btn text-slate-500 hover:text-slate-800 transition-colors z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="p-8">
+                <h2 class="text-3xl font-bold text-slate-700 mb-6 modal-content" data-translate="history_title">سجل التقدم</h2>
+                <div id="history-content" class="space-y-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diet Plan Modal -->
+    <div id="diet-modal" class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+            <button id="close-diet-btn" class="absolute top-4 modal-close-btn text-slate-500 hover:text-slate-800 transition-colors z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="p-8">
+                <h2 class="text-3xl font-bold text-slate-700 mb-6 modal-content" data-translate="nutrition_plan_title">الخطة الغذائية</h2>
+                <div class="space-y-8">
+                    <div class="border border-slate-200 p-6 rounded-xl modal-content">
+                        <h3 class="text-2xl font-bold mb-3 text-cyan-600" data-translate="meal1_title">🥚 الوجبة الأولى (الفطور)</h3>
+                        <p class="text-slate-600 mb-4 font-medium" data-translate="meal1_stats">850 سعرة حرارية | 35 جرام بروتين | 100 جرام كارب | 20 جرام دهون</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="ingredients">المكونات (وزن قبل الطهي):</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal1_ingredients" data-is-list="true">
+                                    <li>3 بيضات كاملة (180 جرام)</li>
+                                    <li>100 جرام جبن قريش</li>
+                                    <li>60 جرام توست أسمر أو 70 جرام خبز بلدي</li>
+                                    <li>200 مل حليب خالي الدسم</li>
+                                    <li>150 جرام تفاح</li>
+                                    <li>20 جرام فول سوداني نيء</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="substitutes">البدائل:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal1_substitutes" data-is-list="true">
+                                    <li><b>البيض</b> ← 120 جرام صدر دجاج مشوي</li>
+                                    <li><b>جبن قريش</b> ← 120 جرام زبادي يوناني</li>
+                                    <li><b>الخبز</b> ← 100 جرام بطاطس أو 70 جرام أرز</li>
+                                    <li><b>التفاح</b> ← 150 جرام كيوي أو 150 جرام برتقال</li>
+                                    <li><b>الفول السوداني</b> ← 10 جرام زيت زيتون أو 15 جرام طحينة</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 p-6 rounded-xl modal-content">
+                        <h3 class="text-2xl font-bold mb-3 text-emerald-600" data-translate="meal2_title">🍛 الوجبة الثانية (الغداء)</h3>
+                        <p class="text-slate-600 mb-4 font-medium" data-translate="meal2_stats">900 سعرة حرارية | 45 جرام بروتين | 105 جرام كارب | 15 جرام دهون</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="ingredients">المكونات (وزن قبل الطهي):</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal2_ingredients" data-is-list="true">
+                                    <li>250 جرام صدر دجاج</li>
+                                    <li>90 جرام أرز أبيض</li>
+                                    <li>200 جرام خضروات (كوسا/بروكلي/جزر)</li>
+                                    <li>150 جرام برتقال</li>
+                                    <li>15 جرام فول سوداني</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="substitutes">البدائل:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal2_substitutes" data-is-list="true">
+                                    <li><b>الدجاج</b> ← 250 جرام سمك أو 120 جرام تونة</li>
+                                    <li><b>الأرز</b> ← 250 جرام بطاطس أو 80 جرام مكرونة</li>
+                                    <li><b>البرتقال</b> ← 150 جرام تفاح أو 2 تمر</li>
+                                    <li><b>الفول السوداني</b> ← 10 جرام زيت زيتون أو نصف حبة أفوكادو صغيرة</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 p-6 rounded-xl modal-content">
+                        <h3 class="text-2xl font-bold mb-3 text-amber-600" data-translate="meal3_title">🥪 الوجبة الثالثة (قبل التمرين)</h3>
+                        <p class="text-slate-600 mb-4 font-medium" data-translate="meal3_stats">850 سعرة حرارية | 45 جرام بروتين | 120 جرام كارب | 10 جرام دهون</p>
+                         <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="ingredients">المكونات (وزن قبل الطهي):</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal3_ingredients" data-is-list="true">
+                                    <li>250 جرام بطاطس</li>
+                                    <li>150 جرام تونة مصفاة</li>
+                                    <li>60 جرام توست أسمر أو 70 جرام خبز بلدي</li>
+                                    <li>150 جرام كيوي</li>
+                                    <li>200 مل حليب خالي الدسم</li>
+                                    <li>10 جرام فول سوداني أو 2 تمر</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="substitutes">البدائل:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal3_substitutes" data-is-list="true">
+                                    <li><b>التونة</b> ← 120 جرام دجاج أو 3 بياض بيض</li>
+                                    <li><b>البطاطس</b> ← 90 جرام أرز أو 80 جرام مكرونة</li>
+                                    <li><b>الكيوي</b> ← 150 جرام برتقال أو 100 جرام تفاح</li>
+                                    <li><b>الفول السوداني</b> ← 10 جرام زيت زيتون أو ملعقة صغيرة زبدة فول سوداني</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 p-6 rounded-xl modal-content">
+                        <h3 class="text-2xl font-bold mb-3 text-rose-600" data-translate="meal4_title">🍝 الوجبة الرابعة (بعد التمرين / العشاء)</h3>
+                        <p class="text-slate-600 mb-4 font-medium" data-translate="meal4_stats">900 سعرة حرارية | 60 جرام بروتين | 140 جرام كارب | 10 جرام دهون</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="ingredients">المكونات (وزن قبل الطهي):</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal4_ingredients" data-is-list="true">
+                                     <li>80 جرام مكرونة</li>
+                                    <li>250 جرام سمك بلطي</li>
+                                    <li>60 جرام عدس (كوب شوربة)</li>
+                                    <li>150 جرام برتقال أو 2 تمر</li>
+                                    <li>120 جرام زبادي</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-2" data-translate="substitutes">البدائل:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-slate-700" data-translate="meal4_substitutes" data-is-list="true">
+                                    <li><b>السمك</b> ← 250 جرام صدر دجاج أو 3 بيضات</li>
+                                    <li><b>المكرونة</b> ← 90 جرام أرز أو 250 جرام بطاطس</li>
+                                    <li><b>الزبادي</b> ← 200 مل حليب أو 100 جرام جبن قريش</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const HISTORY_KEY = 'habitTrackerHistory';
+            
+            function getHistory() {
+                const history = localStorage.getItem(HISTORY_KEY);
+                return history ? JSON.parse(history) : {};
+            }
+            
+            function saveToHistory(date, state) {
+                const history = getHistory();
+                history[date] = state;
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            }
+            
+            function getCompletionStats() {
+                const history = getHistory();
+                const dates = Object.keys(history);
+                if (dates.length === 0) return null;
+                
+                const stats = {
+                    totalDays: dates.length,
+                    prayers: { fard: 0, sunnah: 0 },
+                    spiritual: 0,
+                    health: 0,
+                    lifestyle: 0,
+                    water: 0
+                };
+                
+                dates.forEach(date => {
+                    const day = history[date];
+                    if (day.checkboxes) {
+                        ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(prayer => {
+                            if (day.checkboxes[`${prayer}-fard`]) stats.prayers.fard++;
+                            if (day.checkboxes[`${prayer}-sunnah`]) stats.prayers.sunnah++;
+                        });
+                        
+                        if (day.checkboxes['morning-adhkar']) stats.spiritual++;
+                        if (day.checkboxes['evening-adhkar']) stats.spiritual++;
+                        if (day.checkboxes['quran-reading']) stats.spiritual++;
+                        
+                        if (day.checkboxes['face-plan']) stats.health++;
+                        if (day.checkboxes['scapular-pushup']) stats.health++;
+                        if (day.checkboxes['creatine']) stats.health++;
+                        
+                        if (day.checkboxes['mobile-limit']) stats.lifestyle++;
+                        if (day.checkboxes['book-reading']) stats.lifestyle++;
+                    }
+                    
+                    if (day.water) {
+                        const filledGlasses = day.water.filter(g => g).length;
+                        if (filledGlasses >= 3) stats.water++;
+                    }
+                });
+                
+                return stats;
+            }
+
+            const translations = {
+                en: {
+                    main_title: "Daily Habit Tracker",
+                    prayer_tracker: "Prayer Tracker",
+                    prayer: "Prayer",
+                    fard: "Fard",
+                    sunnah_rawatib: "Sunnah Rawatib",
+                    fajr: "Fajr",
+                    dhuhr: "Dhuhr",
+                    asr: "Asr",
+                    maghrib: "Maghrib",
+                    isha: "Isha",
+                    fajr_sunnah_details: "2 Rakat (before)",
+                    dhuhr_sunnah_details: "6 Rakat (4 before, 2 after)",
+                    none: "None",
+                    maghrib_sunnah_details: "2 Rakat (after)",
+                    isha_sunnah_details: "2 Rakat (after)",
+                    spiritual_routine: "Spiritual Routine",
+                    morning_adhkar: "Morning Adhkar",
+                    evening_adhkar: "Evening Adhkar",
+                    quran_reading: "Read 2 pages of Qur'an",
+                    health_fitness: "Health & Fitness",
+                    face_plan: "Home Workout: Face Plan",
+                    scapular_pushup: "Home Workout: Scapular Push-up",
+                    creatine: "Supplements: Take Creatine",
+                    lifestyle: "Lifestyle",
+                    mobile_limit: "Limit mobile use to 1 hour",
+                    book_reading: "Read a book",
+                    water_intake: "Water Intake (3 Liters)",
+                    gym_routine: "Gym Routine (5 Days/Week)",
+                    diet_actions: "Diet & Actions",
+                    show_nutrition_plan: "Show Nutrition Plan",
+                    reset_day: "Reset Day",
+                    view_history: "View History",
+                    history_title: "Your Progress History",
+                    total_days_tracked: "Total Days Tracked",
+                    prayers_completed: "Prayers Completed",
+                    fard_prayers: "Fard Prayers",
+                    sunnah_prayers: "Sunnah Prayers",
+                    spiritual_tasks: "Spiritual Tasks",
+                    health_tasks: "Health Tasks",
+                    lifestyle_tasks: "Lifestyle Tasks",
+                    full_water_days: "Days with 3L Water",
+                    close: "Close",
+                    no_history: "No history yet. Start tracking your habits!",
+                    nutrition_plan_title: "Nutrition Plan",
+                    meal1_title: "🥚 Meal 1 (Breakfast)",
+                    meal1_stats: "850 kcal | 35g Protein | 100g Carbs | 20g Fat",
+                    ingredients: "Ingredients (raw):",
+                    substitutes: "Substitutes:",
+                    meal1_ingredients: ["3 whole eggs (180 g)", "100 g cottage cheese", "60 g brown toast OR 70 g baladi bread", "200 ml skimmed milk", "150 g apple", "20 g raw peanuts"],
+                    meal1_substitutes: ["<b>Eggs</b> → 120g grilled chicken breast", "<b>Cottage cheese</b> → 120g Greek yogurt", "<b>Bread</b> → 100g potato OR 70g rice", "<b>Apple</b> → 150g kiwi OR 150g orange", "<b>Peanuts</b> → 10g olive oil OR 15g tahini"],
+                    meal2_title: "🍛 Meal 2 (Lunch)",
+                    meal2_stats: "900 kcal | 45g Protein | 105g Carbs | 15g Fat",
+                    meal2_ingredients: ["250 g chicken breast", "90 g white rice", "200 g vegetables (zucchini/broccoli/carrot)", "150 g orange", "15 g peanuts"],
+                    meal2_substitutes: ["<b>Chicken</b> → 250g fish OR 120g tuna", "<b>Rice</b> → 250g potato OR 80g pasta", "<b>Orange</b> → 150g apple OR 2 dates", "<b>Peanuts</b> → 10g olive oil OR ½ small avocado"],
+                    meal3_title: "🥪 Meal 3 (Pre-workout)",
+                    meal3_stats: "850 kcal | 45g Protein | 120g Carbs | 10g Fat",
+                    meal3_ingredients: ["250 g potato", "150 g drained tuna", "60 g brown toast OR 70 g baladi bread", "150 g kiwi", "200 ml skimmed milk", "10 g peanuts OR 2 dates"],
+                    meal3_substitutes: ["<b>Tuna</b> → 120g chicken OR 3 egg whites", "<b>Potato</b> → 90g rice OR 80g pasta", "<b>Kiwi</b> → 150g orange OR 100g apple", "<b>Peanuts</b> → 10g olive oil OR 1 tsp peanut butter"],
+                    meal4_title: "🍝 Meal 4 (Post-workout / Dinner)",
+                    meal4_stats: "900 kcal | 60g Protein | 140g Carbs | 10g Fat",
+                    meal4_ingredients: ["80 g pasta", "250 g tilapia fish", "60 g lentils (1 cup soup)", "150 g orange OR 2 dates", "120 g yogurt"],
+                    meal4_substitutes: ["<b>Fish</b> → 250g chicken breast OR 3 eggs", "<b>Pasta</b> → 90g rice OR 250g potato", "<b>Yogurt</b> → 200ml milk OR 100g cottage cheese"],
+                    gym_days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                    lang_switcher_text: "العربية"
+                },
+                ar: {
+                    main_title: "متتبع العادات اليومية",
+                    prayer_tracker: "متتبع الصلوات",
+                    prayer: "الصلاة",
+                    fard: "الفرض",
+                    sunnah_rawatib: "السنن الرواتب",
+                    fajr: "الفجر",
+                    dhuhr: "الظهر",
+                    asr: "العصر",
+                    maghrib: "المغرب",
+                    isha: "العشاء",
+                    fajr_sunnah_details: "ركعتان (قبل)",
+                    dhuhr_sunnah_details: "٦ ركعات (٤ قبل و ٢ بعد)",
+                    none: "لا يوجد",
+                    maghrib_sunnah_details: "ركعتان (بعد)",
+                    isha_sunnah_details: "ركعتان (بعد)",
+                    spiritual_routine: "الروتين الروحاني",
+                    morning_adhkar: "أذكار الصباح",
+                    evening_adhkar: "أذكار المساء",
+                    quran_reading: "قراءة صفحتين من القرآن",
+                    health_fitness: "الصحة واللياقة",
+                    face_plan: "تمرين منزلي: Face Plan",
+                    scapular_pushup: "تمرين منزلي: Scapular Push-up",
+                    creatine: "مكملات: تناول الكرياتين",
+                    lifestyle: "أسلوب الحياة",
+                    mobile_limit: "تقليل استخدام الهاتف لساعة",
+                    book_reading: "قراءة كتاب",
+                    water_intake: "شرب الماء (3 لتر)",
+                    gym_routine: "جدول الجيم (5 أيام في الأسبوع)",
+                    diet_actions: "النظام الغذائي والإجراءات",
+                    show_nutrition_plan: "عرض الخطة الغذائية",
+                    reset_day: "إعادة تعيين اليوم",
+                    view_history: "عرض السجل",
+                    history_title: "سجل التقدم",
+                    total_days_tracked: "إجمالي الأيام المتتبعة",
+                    prayers_completed: "الصلوات المكتملة",
+                    fard_prayers: "صلوات الفرض",
+                    sunnah_prayers: "صلوات السنة",
+                    spiritual_tasks: "المهام الروحانية",
+                    health_tasks: "مهام الصحة",
+                    lifestyle_tasks: "مهام الحياة",
+                    full_water_days: "أيام شرب 3 لتر ماء",
+                    close: "إغلاق",
+                    no_history: "لا يوجد سجل حتى الآن. ابدأ في تتبع عاداتك!",
+                    nutrition_plan_title: "الخطة الغذائية",
+                    meal1_title: "🥚 الوجبة الأولى (الفطور)",
+                    meal1_stats: "850 سعرة حرارية | 35 جرام بروتين | 100 جرام كارب | 20 جرام دهون",
+                    ingredients: "المكونات (وزن قبل الطهي):",
+                    substitutes: "البدائل:",
+                    meal1_ingredients: ["3 بيضات كاملة (180 جرام)", "100 جرام جبن قريش", "60 جرام توست أسمر أو 70 جرام خبز بلدي", "200 مل حليب خالي الدسم", "150 جرام تفاح", "20 جرام فول سوداني نيء"],
+                    meal1_substitutes: ["<b>البيض</b> ← 120 جرام صدر دجاج مشوي", "<b>جبن قريش</b> ← 120 جرام زبادي يوناني", "<b>الخبز</b> ← 100 جرام بطاطس أو 70 جرام أرز", "<b>التفاح</b> ← 150 جرام كيوي أو 150 جرام برتقال", "<b>الفول السوداني</b> ← 10 جرام زيت زيتون أو 15 جرام طحينة"],
+                    meal2_title: "🍛 الوجبة الثانية (الغداء)",
+                    meal2_stats: "900 سعرة حرارية | 45 جرام بروتين | 105 جرام كارب | 15 جرام دهون",
+                    meal2_ingredients: ["250 جرام صدر دجاج", "90 جرام أرز أبيض", "200 جرام خضروات (كوسا/بروكلي/جزر)", "150 جرام برتقال", "15 جرام فول سوداني"],
+                    meal2_substitutes: ["<b>الدجاج</b> ← 250 جرام سمك أو 120 جرام تونة", "<b>الأرز</b> ← 250 جرام بطاطس أو 80 جرام مكرونة", "<b>البرتقال</b> ← 150 جرام تفاح أو 2 تمر", "<b>الفول السوداني</b> ← 10 جرام زيت زيتون أو نصف حبة أفوكادو صغيرة"],
+                    meal3_title: "🥪 الوجبة الثالثة (قبل التمرين)",
+                    meal3_stats: "850 سعرة حرارية | 45 جرام بروتين | 120 جرام كارب | 10 جرام دهون",
+                    meal3_ingredients: ["250 جرام بطاطس", "150 جرام تونة مصفاة", "60 جرام توست أسمر أو 70 جرام خبز بلدي", "150 جرام كيوي", "200 مل حليب خالي الدسم", "10 جرام فول سوداني أو 2 تمر"],
+                    meal3_substitutes: ["<b>التونة</b> ← 120 جرام دجاج أو 3 بياض بيض", "<b>البطاطس</b> ← 90 جرام أرز أو 80 جرام مكرونة", "<b>الكيوي</b> ← 150 جرام برتقال أو 100 جرام تفاح", "<b>الفول السوداني</b> ← 10 جرام زيت زيتون أو ملعقة صغيرة زبدة فول سوداني"],
+                    meal4_title: "🍝 الوجبة الرابعة (بعد التمرين / العشاء)",
+                    meal4_stats: "900 سعرة حرارية | 60 جرام بروتين | 140 جرام كارب | 10 جرام دهون",
+                    meal4_ingredients: ["80 جرام مكرونة", "250 جرام سمك بلطي", "60 جرام عدس (كوب شوربة)", "150 جرام برتقال أو 2 تمر", "120 جرام زبادي"],
+                    meal4_substitutes: ["<b>السمك</b> ← 250 جرام صدر دجاج أو 3 بيضات", "<b>المكرونة</b> ← 90 جرام أرز أو 250 جرام بطاطس", "<b>الزبادي</b> ← 200 مل حليب أو 100 جرام جبن قريش"],
+                    gym_days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                    lang_switcher_text: "English"
+                }
+            };
+
+            const langSwitcher = document.getElementById('lang-switcher');
+            const dateElement = document.getElementById('current-date');
+            const gymScheduleContainer = document.getElementById('gym-schedule');
+            
+            function setLanguage(lang) {
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+                
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    const key = el.dataset.translate;
+                    const isList = el.dataset.isList === 'true';
+
+                    if (isList) {
+                        el.innerHTML = '';
+                        const items = translations[lang][key];
+                        if (items) {
+                            items.forEach(itemText => {
+                                const li = document.createElement('li');
+                                li.innerHTML = itemText;
+                                el.appendChild(li);
+                            });
+                        }
+                    } else {
+                         if (translations[lang][key]) {
+                            el.innerHTML = translations[lang][key];
+                        }
+                    }
+                });
+                
+                langSwitcher.textContent = translations[lang].lang_switcher_text;
+                updateDateAndGym(lang);
+                localStorage.setItem('userLanguage', lang);
+            }
+            
+            function updateDateAndGym(lang) {
+                const today = new Date();
+                const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateElement.textContent = today.toLocaleDateString(dateLocale, options);
+                
+                gymScheduleContainer.innerHTML = '';
+                const days = translations[lang].gym_days;
+                const gymDays = [0, 1, 2, 4, 5];
+                const todayIndex = (today.getDay() + 1) % 7;
+
+                days.forEach((day, index) => {
+                    const dayEl = document.createElement('div');
+                    dayEl.textContent = day;
+                    let classes = 'p-3 rounded-lg font-semibold ';
+                    if (gymDays.includes(index)) {
+                        classes += 'bg-purple-100 text-purple-700';
+                    } else {
+                        classes += 'bg-slate-100 text-slate-500';
+                    }
+                    if (index === todayIndex) {
+                        classes += ' ring-2 ring-purple-500 font-bold';
+                    }
+                    dayEl.className = classes;
+                    gymScheduleContainer.appendChild(dayEl);
+                });
+            }
+
+            langSwitcher.addEventListener('click', () => {
+                const currentLang = document.documentElement.lang;
+                const newLang = currentLang === 'ar' ? 'en' : 'ar';
+                setLanguage(newLang);
+            });
+
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            const storageKey = `dailyTrackerState-${dateString}`;
+            const checkboxIds = [
+                'fajr-fard', 'fajr-sunnah', 'dhuhr-fard', 'dhuhr-sunnah', 'asr-fard', 
+                'maghrib-fard', 'maghrib-sunnah', 'isha-fard', 'isha-sunnah', 'morning-adhkar', 
+                'evening-adhkar', 'quran-reading', 'face-plan', 'scapular-pushup', 'creatine',
+                'mobile-limit', 'book-reading'
+            ];
+            
+            const dietModal = document.getElementById('diet-modal');
+            const showDietBtn = document.getElementById('show-diet-btn');
+            const closeDietBtn = document.getElementById('close-diet-btn');
+            const historyModal = document.getElementById('history-modal');
+            const showHistoryBtn = document.getElementById('show-history-btn');
+            const closeHistoryBtn = document.getElementById('close-history-btn');
+            
+            showDietBtn.addEventListener('click', () => dietModal.classList.remove('hidden'));
+            closeDietBtn.addEventListener('click', () => dietModal.classList.add('hidden'));
+            dietModal.addEventListener('click', (event) => {
+                if (event.target === dietModal) dietModal.classList.add('hidden');
+            });
+            
+            showHistoryBtn.addEventListener('click', () => {
+                displayHistory();
+                historyModal.classList.remove('hidden');
+            });
+            closeHistoryBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+            historyModal.addEventListener('click', (event) => {
+                if (event.target === historyModal) historyModal.classList.add('hidden');
+            });
+            
+            function displayHistory() {
+                const stats = getCompletionStats();
+                const history = getHistory();
+                const historyContent = document.getElementById('history-content');
+                const lang = document.documentElement.lang;
+                
+                if (!stats) {
+                    historyContent.innerHTML = `<p class="text-slate-500 text-center text-lg">${translations[lang].no_history}</p>`;
+                    return;
+                }
+                
+                // Get all dates sorted
+                const dates = Object.keys(history).sort().reverse();
+                
+                let detailsHTML = dates.map(date => {
+                    const day = history[date];
+                    const dateObj = new Date(date);
+                    const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
+                    const formattedDate = dateObj.toLocaleDateString(dateLocale, { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    
+                    let tasksHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">';
+                    
+                    // Prayers
+                    let prayersHTML = '<div class="bg-cyan-50 p-3 rounded-lg"><p class="font-bold text-cyan-700 mb-2">🕌 ' + translations[lang].prayers_completed + '</p><ul class="text-sm space-y-1">';
+                    ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(prayer => {
+                        const fardDone = day.checkboxes && day.checkboxes[`${prayer}-fard`];
+                        const sunnahDone = day.checkboxes && day.checkboxes[`${prayer}-sunnah`];
+                        const prayerName = translations[lang][prayer];
+                        if (fardDone || sunnahDone) {
+                            prayersHTML += `<li>✓ ${prayerName}`;
+                            if (fardDone) prayersHTML += ` - ${translations[lang].fard}`;
+                            if (sunnahDone) prayersHTML += ` - ${translations[lang].sunnah_rawatib}`;
+                            prayersHTML += '</li>';
+                        }
+                    });
+                    prayersHTML += '</ul></div>';
+                    tasksHTML += prayersHTML;
+                    
+                    // Spiritual
+                    let spiritualHTML = '<div class="bg-emerald-50 p-3 rounded-lg"><p class="font-bold text-emerald-700 mb-2">📿 ' + translations[lang].spiritual_routine + '</p><ul class="text-sm space-y-1">';
+                    if (day.checkboxes?.['morning-adhkar']) spiritualHTML += `<li>✓ ${translations[lang].morning_adhkar}</li>`;
+                    if (day.checkboxes?.['evening-adhkar']) spiritualHTML += `<li>✓ ${translations[lang].evening_adhkar}</li>`;
+                    if (day.checkboxes?.['quran-reading']) spiritualHTML += `<li>✓ ${translations[lang].quran_reading}</li>`;
+                    spiritualHTML += '</ul></div>';
+                    tasksHTML += spiritualHTML;
+                    
+                    // Health
+                    let healthHTML = '<div class="bg-rose-50 p-3 rounded-lg"><p class="font-bold text-rose-700 mb-2">💪 ' + translations[lang].health_fitness + '</p><ul class="text-sm space-y-1">';
+                    if (day.checkboxes?.['face-plan']) healthHTML += `<li>✓ ${translations[lang].face_plan}</li>`;
+                    if (day.checkboxes?.['scapular-pushup']) healthHTML += `<li>✓ ${translations[lang].scapular_pushup}</li>`;
+                    if (day.checkboxes?.['creatine']) healthHTML += `<li>✓ ${translations[lang].creatine}</li>`;
+                    healthHTML += '</ul></div>';
+                    tasksHTML += healthHTML;
+                    
+                    // Lifestyle
+                    let lifestyleHTML = '<div class="bg-amber-50 p-3 rounded-lg"><p class="font-bold text-amber-700 mb-2">📚 ' + translations[lang].lifestyle + '</p><ul class="text-sm space-y-1">';
+                    if (day.checkboxes?.['mobile-limit']) lifestyleHTML += `<li>✓ ${translations[lang].mobile_limit}</li>`;
+                    if (day.checkboxes?.['book-reading']) lifestyleHTML += `<li>✓ ${translations[lang].book_reading}</li>`;
+                    lifestyleHTML += '</ul></div>';
+                    tasksHTML += lifestyleHTML;
+                    
+                    tasksHTML += '</div>';
+                    
+                    // Water
+                    const filledGlasses = day.water ? day.water.filter(g => g).length : 0;
+                    const waterHTML = `<div class="mt-3 bg-blue-50 p-3 rounded-lg"><p class="font-bold text-blue-700">💧 ${translations[lang].water_intake}</p><p class="text-sm mt-1">${filledGlasses}/3 لتر</p></div>`;
+                    
+                    return `
+                        <div class="border border-slate-200 p-4 rounded-xl bg-white">
+                            <h3 class="text-lg font-bold text-slate-700 mb-3">${formattedDate}</h3>
+                            ${tasksHTML}
+                            ${waterHTML}
+                        </div>
+                    `;
+                }).join('');
+                
+                historyContent.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-xl border border-blue-200 text-center">
+                            <p class="text-slate-600 font-medium mb-1">${translations[lang].total_days_tracked}</p>
+                            <p class="text-3xl font-bold text-blue-600">${stats.totalDays}</p>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-cyan-50 to-teal-50 p-4 rounded-xl border border-cyan-200 text-center">
+                            <p class="text-slate-600 font-medium mb-1">${translations[lang].fard_prayers}</p>
+                            <p class="text-3xl font-bold text-cyan-600">${stats.prayers.fard}</p>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-teal-50 to-emerald-50 p-4 rounded-xl border border-teal-200 text-center">
+                            <p class="text-slate-600 font-medium mb-1">${translations[lang].sunnah_prayers}</p>
+                            <p class="text-3xl font-bold text-teal-600">${stats.prayers.sunnah}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-slate-700 mb-4 border-b pb-2">${lang === 'ar' ? 'التفاصيل اليومية' : 'Daily Details'}</h3>
+                    <div class="space-y-4 max-h-96 overflow-y-auto">
+                        ${detailsHTML}
+                    </div>
+                `;
+            }
+
+            const waterTrackerContainer = document.getElementById('water-tracker');
+            const totalGlasses = 3;
+            for (let i = 0; i < totalGlasses; i++) {
+                const glass = document.createElement('div');
+                glass.className = 'h-16 w-full bg-slate-200 rounded-lg cursor-pointer transition-all flex items-center justify-center text-slate-400';
+                glass.dataset.index = i;
+                glass.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.4s-3-2.6-3-5.4A1 1 0 0 0 12 3a1 1 0 0 0-1 1c0 2.8-1 4-3 5.4s-3 3.5-3 5.4a7 7 0 0 0 7 7z"/></svg>`;
+                glass.addEventListener('click', () => {
+                    glass.classList.toggle('filled');
+                    updateWaterGlassStyle(glass);
+                    saveState();
+                });
+                waterTrackerContainer.appendChild(glass);
+            }
+            
+            function updateWaterGlassStyle(glass) {
+                 if (glass.classList.contains('filled')) {
+                    glass.classList.remove('bg-slate-200');
+                    glass.classList.add('bg-blue-400');
+                    glass.children[0].classList.remove('opacity-50');
+                    glass.children[0].style.stroke = 'white';
+                } else {
+                    glass.classList.add('bg-slate-200');
+                    glass.classList.remove('bg-blue-400');
+                    glass.children[0].classList.add('opacity-50');
+                    glass.children[0].style.stroke = 'currentColor';
+                }
+            }
+            
+            function saveState() {
+                const state = { checkboxes: {}, water: [] };
+                checkboxIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) state.checkboxes[id] = el.checked;
+                });
+                waterTrackerContainer.querySelectorAll('div').forEach(glass => {
+                    state.water.push(glass.classList.contains('filled'));
+                });
+                localStorage.setItem(storageKey, JSON.stringify(state));
+                saveToHistory(dateString, state);
+            }
+
+            function loadState() {
+                const savedState = localStorage.getItem(storageKey);
+                if (!savedState) return;
+                const state = JSON.parse(savedState);
+                if(state.checkboxes) {
+                    Object.keys(state.checkboxes).forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.checked = state.checkboxes[id];
+                    });
+                }
+                if(state.water) {
+                    const glasses = waterTrackerContainer.querySelectorAll('div');
+                    state.water.forEach((isFilled, index) => {
+                        if (glasses[index]) {
+                            if (isFilled) glasses[index].classList.add('filled');
+                            else glasses[index].classList.remove('filled');
+                            updateWaterGlassStyle(glasses[index]);
+                        }
+                    });
+                }
+            }
+
+            checkboxIds.forEach(id => {
+                 const el = document.getElementById(id);
+                 if(el) el.addEventListener('change', saveState);
+            });
+
+            const resetBtn = document.getElementById('reset-day-btn');
+            resetBtn.addEventListener('click', () => {
+                checkboxIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.checked = false;
+                });
+                waterTrackerContainer.querySelectorAll('div').forEach(glass => {
+                    glass.classList.remove('filled');
+                    updateWaterGlassStyle(glass);
+                });
+                localStorage.removeItem(storageKey);
+            });
+            
+            const savedLang = localStorage.getItem('userLanguage') || 'ar';
+            setLanguage(savedLang);
+            loadState();
+        });
+    </script>
+</body>
+</html>
